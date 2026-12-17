@@ -74,8 +74,9 @@ def test_restrict_to_spanning_set():
     assert len(result) == 3
     assert result == [granules[0], granules[1], granules[3]]
 
-    with pytest.raises(ValueError, match='Granules do not form a spanning set.'):
-        prep_stack.restrict_to_spanning_set([granules[0], granules[2], granules[3]])  # type: ignore[list-item]
+    result = prep_stack.restrict_to_spanning_set([granules[0], granules[2], granules[3]])  # type: ignore[list-item]
+    assert len(result) == 1
+    assert result == [granules[0]]
 
 
 def test_replace_nans_with_zeros():
