@@ -25,7 +25,10 @@ def restrict_to_spanning_set(granules: list[Granule]) -> list[Granule]:
     while not within_one_day(reference_date, first_reference_date):
         possible_connections = [g for g in granules if within_one_day(g.secondary_date, reference_date)]
         if len(possible_connections) == 0:
-            raise ValueError('Granules do not form a spanning set.')
+            segment_start = reference_date
+            segment_end = spanning_granules[0].secondary_date
+            print(f'Granules do not form a spanning set. Discarding segment from {segment_start} to {segment_end}')
+            return restrict_to_spanning_set([g for g in granules if g.secondary_date < segment_start])
         # This could be improved by exploring every branch of the tree, instead of just the longest branch
         next_granule = min(possible_connections, key=lambda x: x.reference_date)
         spanning_granules.append(next_granule)
@@ -57,7 +60,7 @@ def find_needed_granules(frame_id: int, begin_date: datetime, end_date: datetime
     else:
         raise ValueError(f'Invalid strategy: {strategy}. Must be "spanning" or "all".')
     needed_granules = sorted(needed_granules, key=lambda x: x.secondary_date)
-    print(f'Found {len(needed_granules)} granules for frame {frame_id} between {begin_date} and {end_date}')
+    print(f'Found {len(needed_granules)} granules for frame {frame_id} between {needed_granules[0].reference_date} and {needed_granules[-1].secondary_date}')
 
     for g in needed_granules:
         print(f'  {g.scene_name}')
